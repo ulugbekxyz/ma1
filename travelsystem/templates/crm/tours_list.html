@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% load currency_tags %}
+
+{% block title %}Туры - CRM{% endblock %}
+{% block page_title %}Туры{% endblock %}
+
+{% block page_actions %}
+<a href="{% url 'tour_create' %}" class="btn btn-primary">
+    <i class="bi bi-plus-circle"></i> Добавить тур
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-map"></i> Список туров
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if tours %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Название</th>
+                                    <th>Цена</th>
+                                    <th>Валюта</th>
+                                    <th>Статус</th>
+                                    <th>Создан</th>
+                                    <th>Продажи</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for tour in tours %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ tour.name }}</strong>
+                                        {% if tour.description %}
+                                            <br><small class="text-muted">{{ tour.description|truncatechars:50 }}</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-success fs-6">{{ tour.price|format_price:tour.currency }}</span>
+                                        <br><small class="text-muted">{{ tour.price|convert_to_usd_filter:tour.currency }}</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">{{ tour.get_currency_display }}</span>
+                                    </td>
+                                    <td>
+                                        {% if tour.is_active %}
+                                            <span class="badge bg-success">Активен</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Неактивен</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {{ tour.created_at|date:"d.m.Y H:i" }}
+                                    </td>
+                                    <td>
+                                        {% with sales_count=tour.sale_set.count %}
+                                            {% if sales_count > 0 %}
+                                                <span class="badge bg-primary">{{ sales_count }}</span>
+                                            {% else %}
+                                                <span class="text-muted">0</span>
+                                            {% endif %}
+                                        {% endwith %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a href="{% url 'tour_edit' tour.id %}" class="btn btn-sm btn-outline-primary" title="Редактировать">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            {% if tour.sale_set.count == 0 %}
+                                                <a href="{% url 'tour_delete' tour.id %}" class="btn btn-sm btn-outline-danger" title="Удалить">
+                                                    <i class="bi bi-trash"></i>
+                                                </a>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="bi bi-map fs-1 text-muted mb-3"></i>
+                        <h5 class="text-muted">Туры не найдены</h5>
+                        <p class="text-muted">Создайте первый тур для начала работы</p>
+                        <a href="{% url 'tour_create' %}" class="btn btn-primary">
+                            <i class="bi bi-plus-circle"></i> Создать тур
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

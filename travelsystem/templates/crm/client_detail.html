@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ client.name }} - Клиент{% endblock %}
+{% block page_title %}{{ client.name }}{% endblock %}
+
+{% block page_actions %}
+<div class="btn-group" role="group">
+    <a href="{% url 'client_edit' client.id %}" class="btn btn-outline-secondary">
+        <i class="bi bi-pencil"></i> Редактировать
+    </a>
+    <a href="{% url 'clients_list' %}" class="btn btn-outline-primary">
+        <i class="bi bi-arrow-left"></i> Назад к списку
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Информация о клиенте -->
+    <div class="col-md-4 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-person"></i> Информация о клиенте
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <strong>Имя:</strong><br>
+                    {{ client.name }}
+                </div>
+                
+                {% if client.phone %}
+                <div class="mb-3">
+                    <strong>Телефон:</strong><br>
+                    <a href="tel:{{ client.phone }}" class="text-decoration-none">
+                        {{ client.phone }}
+                    </a>
+                </div>
+                {% endif %}
+                
+                {% if client.email %}
+                <div class="mb-3">
+                    <strong>Email:</strong><br>
+                    <a href="mailto:{{ client.email }}" class="text-decoration-none">
+                        {{ client.email }}
+                    </a>
+                </div>
+                {% endif %}
+                
+                {% if client.instagram_username %}
+                <div class="mb-3">
+                    <strong>Instagram:</strong><br>
+                    <a href="https://instagram.com/{{ client.instagram_username }}" target="_blank" class="text-decoration-none">
+                        @{{ client.instagram_username }}
+                    </a>
+                </div>
+                {% endif %}
+                
+                <div class="mb-3">
+                    <strong>Дата создания:</strong><br>
+                    {{ client.created_at|date:"d.m.Y H:i" }}
+                </div>
+                
+                <div class="mb-3">
+                    <strong>Взаимодействий:</strong><br>
+                    <span class="badge bg-info">{{ client.get_interactions_count }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- История взаимодействий -->
+    <div class="col-md-8 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-chat-dots"></i> История взаимодействий
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if client.interactions %}
+                    <div class="timeline">
+                        {% for interaction in client.interactions %}
+                        <div class="timeline-item mb-3">
+                            <div class="d-flex">
+                                <div class="flex-shrink-0">
+                                    {% if interaction.type == 'sale' %}
+                                        <i class="bi bi-cart-check text-success"></i>
+                                    {% elif interaction.type == 'created' %}
+                                        <i class="bi bi-person-plus text-primary"></i>
+                                    {% elif interaction.type == 'updated' %}
+                                        <i class="bi bi-pencil text-warning"></i>
+                                    {% elif interaction.type == 'instagram_dm' %}
+                                        <i class="bi bi-instagram text-danger"></i>
+                                    {% elif interaction.type == 'excel_import' %}
+                                        <i class="bi bi-file-excel text-success"></i>
+                                    {% else %}
+                                        <i class="bi bi-chat text-info"></i>
+                                    {% endif %}
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <div class="d-flex justify-content-between">
+                                        <strong>{{ interaction.type|title }}</strong>
+                                        <small class="text-muted">{{ interaction.date|date:"d.m.Y H:i" }}</small>
+                                    </div>
+                                    <p class="mb-1">{{ interaction.content }}</p>
+                                    <small class="text-muted">Автор: {{ interaction.created_by }}</small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center">Нет взаимодействий</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Продажи клиента -->
+{% if sales %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-cart-check"></i> Продажи клиента
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Тур</th>
+                                <th>Цена</th>
+                                <th>Дата продажи</th>
+                                <th>Менеджер</th>
+                                <th>Примечания</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for sale in sales %}
+                            <tr>
+                                <td>
+                                    <strong>{{ sale.tour.name }}</strong>
+                                </td>
+                                <td>
+                                    <span class="badge bg-success">{{ sale.price }} ₽</span>
+                                </td>
+                                <td>
+                                    {{ sale.sale_date|date:"d.m.Y H:i" }}
+                                </td>
+                                <td>
+                                    {{ sale.manager.get_full_name|default:sale.manager.username }}
+                                </td>
+                                <td>
+                                    {% if sale.notes %}
+                                        {{ sale.notes|truncatechars:50 }}
+                                    {% else %}
+                                        <span class="text-muted">—</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+

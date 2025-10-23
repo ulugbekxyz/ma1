@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+
+{% block title %}Instagram лиды - CRM{% endblock %}
+{% block page_title %}Instagram лиды{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i>
+            <strong>Информация:</strong> Лиды из Instagram автоматически загружаются каждые 30 минут. 
+            Обработайте необработанные лиды, создав новых клиентов или привязав к существующим.
+        </div>
+    </div>
+</div>
+
+<!-- Статистика -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card">
+            <div class="card-body text-center">
+                <i class="bi bi-instagram fs-1 mb-2"></i>
+                <h3>{{ leads|length }}</h3>
+                <p class="mb-0">Всего лидов</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card stat-card-warning">
+            <div class="card-body text-center">
+                <i class="bi bi-clock"></i>
+                <h3>{{ leads|length }}</h3>
+                <p class="mb-0">Необработанных</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card stat-card-success">
+            <div class="card-body text-center">
+                <i class="bi bi-check-circle"></i>
+                <h3>0</h3>
+                <p class="mb-0">Обработанных</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card stat-card-info">
+            <div class="card-body text-center">
+                <i class="bi bi-people"></i>
+                <h3>0</h3>
+                <p class="mb-0">Клиентов создано</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Список лидов -->
+<div class="card">
+    <div class="card-body">
+        {% if leads %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Instagram</th>
+                            <th>Сообщение</th>
+                            <th>Получено</th>
+                            <th>Статус</th>
+                            <th>Клиент</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for lead in leads %}
+                        <tr>
+                            <td>
+                                <a href="https://instagram.com/{{ lead.instagram_username }}" target="_blank" class="text-decoration-none">
+                                    <i class="bi bi-instagram"></i> @{{ lead.instagram_username }}
+                                </a>
+                            </td>
+                            <td>
+                                <span data-bs-toggle="tooltip" title="{{ lead.message }}">
+                                    {{ lead.message|truncatechars:50 }}
+                                </span>
+                            </td>
+                            <td>
+                                {{ lead.received_at|date:"d.m.Y H:i" }}
+                            </td>
+                            <td>
+                                {% if lead.processed %}
+                                    <span class="badge bg-success">Обработан</span>
+                                {% else %}
+                                    <span class="badge bg-warning">Необработан</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if lead.client %}
+                                    <a href="{% url 'client_detail' lead.client.id %}" class="text-decoration-none">
+                                        {{ lead.client.name }}
+                                    </a>
+                                {% else %}
+                                    <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if not lead.processed %}
+                                    <a href="{% url 'process_instagram_lead' lead.id %}" class="btn btn-sm btn-primary">
+                                        <i class="bi bi-gear"></i> Обработать
+                                    </a>
+                                {% else %}
+                                    <span class="text-muted">Обработан</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-instagram fs-1 text-muted"></i>
+                <h4 class="text-muted mt-3">Нет лидов из Instagram</h4>
+                <p class="text-muted">Лиды будут автоматически загружаться каждые 30 минут</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Инициализация tooltips
+var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+    return new bootstrap.Tooltip(tooltipTriggerEl)
+})
+</script>
+{% endblock %}
+

@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block title %}Обработка лида - CRM{% endblock %}
+{% block page_title %}Обработка лида из Instagram{% endblock %}
+
+{% block page_actions %}
+<a href="{% url 'instagram_leads' %}" class="btn btn-outline-primary">
+    <i class="bi bi-arrow-left"></i> Назад к лидам
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Информация о лиде -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-instagram"></i> Информация о лиде
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <strong>Instagram:</strong><br>
+                    <a href="https://instagram.com/{{ lead.instagram_username }}" target="_blank" class="text-decoration-none">
+                        <i class="bi bi-instagram"></i> @{{ lead.instagram_username }}
+                    </a>
+                </div>
+                
+                <div class="mb-3">
+                    <strong>Сообщение:</strong><br>
+                    <div class="alert alert-light">
+                        {{ lead.message }}
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <strong>Получено:</strong><br>
+                    {{ lead.received_at|date:"d.m.Y H:i" }}
+                </div>
+                
+                <div class="mb-3">
+                    <strong>Статус:</strong><br>
+                    {% if lead.processed %}
+                        <span class="badge bg-success">Обработан</span>
+                    {% else %}
+                        <span class="badge bg-warning">Необработан</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Действия -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-gear"></i> Действия
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if not lead.processed %}
+                    <!-- Создать нового клиента -->
+                    <div class="mb-4">
+                        <h6>Создать нового клиента</h6>
+                        <p class="text-muted">Создать клиента на основе Instagram лида</p>
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="create_client">
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-person-plus"></i> Создать клиента
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <hr>
+                    
+                    <!-- Привязать к существующему клиенту -->
+                    <div>
+                        <h6>Привязать к существующему клиенту</h6>
+                        <p class="text-muted">Если клиент уже существует в системе</p>
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="link_client">
+                            <div class="mb-3">
+                                <select name="client_id" class="form-select" required>
+                                    <option value="">Выберите клиента</option>
+                                    {% for client in clients %}
+                                        <option value="{{ client.id }}">{{ client.name }} ({{ client.phone }})</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-link"></i> Привязать к клиенту
+                            </button>
+                        </form>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i>
+                        Этот лид уже обработан
+                    </div>
+                    
+                    {% if lead.client %}
+                        <div class="alert alert-success">
+                            <i class="bi bi-check-circle"></i>
+                            Привязан к клиенту: 
+                            <a href="{% url 'client_detail' lead.client.id %}" class="text-decoration-none">
+                                {{ lead.client.name }}
+                            </a>
+                        </div>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

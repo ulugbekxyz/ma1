@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}Клиенты - CRM{% endblock %}
+{% block page_title %}Клиенты{% endblock %}
+
+{% block page_actions %}
+<a href="{% url 'client_create' %}" class="btn btn-primary">
+    <i class="bi bi-person-plus"></i> Добавить клиента
+</a>
+{% endblock %}
+
+{% block content %}
+<!-- Поиск -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <form method="get" class="d-flex">
+            <input type="text" name="search" class="form-control me-2" placeholder="Поиск по имени, телефону или email..." value="{{ search }}">
+            <button type="submit" class="btn btn-outline-primary">
+                <i class="bi bi-search"></i>
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Список клиентов -->
+<div class="card">
+    <div class="card-body">
+        {% if clients %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Имя</th>
+                            <th>Телефон</th>
+                            <th>Email</th>
+                            <th>Instagram</th>
+                            <th>Дата создания</th>
+                            <th>Взаимодействий</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for client in clients %}
+                        <tr>
+                            <td>
+                                <strong>{{ client.name }}</strong>
+                            </td>
+                            <td>
+                                <a href="tel:{{ client.phone }}" class="text-decoration-none">
+                                    {{ client.phone }}
+                                </a>
+                            </td>
+                            <td>
+                                {% if client.email %}
+                                    <a href="mailto:{{ client.email }}" class="text-decoration-none">
+                                        {{ client.email }}
+                                    </a>
+                                {% else %}
+                                    <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if client.instagram_username %}
+                                    <a href="https://instagram.com/{{ client.instagram_username }}" target="_blank" class="text-decoration-none">
+                                        @{{ client.instagram_username }}
+                                    </a>
+                                {% else %}
+                                    <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {{ client.created_at|date:"d.m.Y H:i" }}
+                            </td>
+                            <td>
+                                <span class="badge bg-info">{{ client.get_interactions_count }}</span>
+                            </td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <a href="{% url 'client_detail' client.id %}" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="{% url 'client_edit' client.id %}" class="btn btn-sm btn-outline-secondary">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-people fs-1 text-muted"></i>
+                <h4 class="text-muted mt-3">Клиенты не найдены</h4>
+                <p class="text-muted">
+                    {% if search %}
+                        По запросу "{{ search }}" ничего не найдено
+                    {% else %}
+                        У вас пока нет клиентов
+                    {% endif %}
+                </p>
+                {% if not search %}
+                    <a href="{% url 'client_create' %}" class="btn btn-primary">
+                        <i class="bi bi-person-plus"></i> Добавить первого клиента
+                    </a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

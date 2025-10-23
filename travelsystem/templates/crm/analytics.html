@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+{% load currency_tags %}
+
+{% block title %}Аналитика - CRM{% endblock %}
+{% block page_title %}Детальная аналитика{% endblock %}
+
+{% block page_actions %}
+<a href="{% url 'dashboard' %}" class="btn btn-outline-primary">
+    <i class="bi bi-arrow-left"></i> Назад к дашборду
+</a>
+{% endblock %}
+
+{% block content %}
+<!-- Основные показатели -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card">
+            <div class="card-body text-center">
+                <i class="bi bi-cart-check fs-1 mb-2"></i>
+                <h3>{{ total_sales }}</h3>
+                <p class="mb-0">Всего продаж</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card stat-card-success">
+            <div class="card-body text-center">
+                <i class="bi bi-currency-dollar fs-1 mb-2"></i>
+                <h3>{{ total_revenue|floatformat:0 }} ₽</h3>
+                <p class="mb-0">Общая выручка</p>
+                <small class="text-muted">{{ total_revenue|convert_to_usd_filter }}</small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card stat-card-warning">
+            <div class="card-body text-center">
+                <i class="bi bi-graph-up fs-1 mb-2"></i>
+                <h3>{{ avg_sale|floatformat:0 }} ₽</h3>
+                <p class="mb-0">Средний чек</p>
+                <small class="text-muted">{{ avg_sale|convert_to_usd_filter }}</small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card stat-card-info">
+            <div class="card-body text-center">
+                <i class="bi bi-calendar fs-1 mb-2"></i>
+                <h3>{{ monthly_sales|length }}</h3>
+                <p class="mb-0">Месяцев активности</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Продажи по месяцам -->
+    <div class="col-md-8 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-bar-chart"></i> Продажи по месяцам
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if monthly_sales %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Месяц</th>
+                                    <th>Количество продаж</th>
+                                    <th>Выручка</th>
+                                    <th>Средний чек</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for month_data in monthly_sales %}
+                                <tr>
+                                    <td>{{ month_data.month|date:"F Y" }}</td>
+                                    <td>
+                                        <span class="badge bg-primary">{{ month_data.count }}</span>
+                                    </td>
+                                    <td>
+                                        <strong>{{ month_data.revenue|floatformat:0 }} ₽</strong>
+                                        <br><small class="text-muted">{{ month_data.revenue|convert_to_usd_filter }}</small>
+                                    </td>
+                                    <td>
+                                        {% if month_data.count > 0 %}
+                                            {{ month_data.revenue|divide:month_data.count|floatformat:0 }} ₽
+                                        {% else %}
+                                            —
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center">Нет данных о продажах по месяцам</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Топ туры -->
+    <div class="col-md-4 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-trophy"></i> Топ туры
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if top_tours %}
+                    <div class="list-group list-group-flush">
+                        {% for tour in top_tours %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1">{{ tour.name }}</h6>
+                                <small class="text-muted">{{ tour.sales_count }} продаж</small>
+                            </div>
+                            <div>
+                                <span class="badge bg-success">{{ tour.revenue|floatformat:0 }} ₽</span>
+                                <br><small class="text-muted">{{ tour.revenue|convert_to_usd_filter }}</small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center">Нет данных о турах</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Дополнительная аналитика -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-graph-up"></i> Дополнительная аналитика
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 text-center">
+                        <h4 class="text-primary">{{ total_sales }}</h4>
+                        <p class="text-muted">Всего продаж</p>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <h4 class="text-success">{{ total_revenue|floatformat:0 }} ₽</h4>
+                        <p class="text-muted">Общая выручка</p>
+                        <small class="text-muted">{{ total_revenue|convert_to_usd_filter }}</small>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <h4 class="text-warning">{{ avg_sale|floatformat:0 }} ₽</h4>
+                        <p class="text-muted">Средний чек</p>
+                        <small class="text-muted">{{ avg_sale|convert_to_usd_filter }}</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
